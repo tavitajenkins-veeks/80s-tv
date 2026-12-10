@@ -386,8 +386,15 @@ function tune(n){if(n<1||n>N)return;if(n!==ch)prev=ch;ch=n;knob.style.transform=
     vid.muted=true;vid.addEventListener('loadedmetadata',go,{once:true});
     vid.load();vid.play().catch(()=>{})}}
 vid.addEventListener('timeupdate',()=>{if(on&&vid.currentTime>=songEnd(ch-1)-.25){vid.currentTime=SONGS[ch-1].s}});
-vid.addEventListener('playing',()=>setTimeout(staticOff,180));
-vid.addEventListener('seeking',staticOn);vid.addEventListener('waiting',staticOn);
+// Clear the static as soon as the picture is really moving again.
+// iPhone Safari often skips the 'playing' event after a seek, so also watch 'seeked' and the clock itself.
+let stT=-1;
+const tuned=()=>{if(on&&!vid.paused&&!vid.seeking&&vid.readyState>=2)setTimeout(()=>{if(!vid.seeking)staticOff()},180)};
+function staticWait(){staticOn();stT=-1}
+vid.addEventListener('seeking',staticWait);vid.addEventListener('waiting',staticWait);
+['playing','seeked','canplay'].forEach(ev=>vid.addEventListener(ev,tuned));
+vid.addEventListener('timeupdate',()=>{if(!crt.classList.contains('static')||vid.seeking)return;
+  if(stT<0)stT=vid.currentTime;else if(vid.currentTime-stT>.15)staticOff()});
 vid.addEventListener('error',()=>{if(srcIdx<SRCS.length-1){vid.src=SRCS[++srcIdx];tune(ch)}
   else{staticOn();osd('NO SIGNAL',1e9)}});
 
