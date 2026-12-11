@@ -94,6 +94,13 @@ body{display:block;padding:0;background:#160c05;color:#e9d6b4}
 .card{position:fixed;left:max(4vw,calc(50% - 220px));right:max(4vw,calc(50% - 220px));top:66px;z-index:21;display:none;padding:16px 18px;border-radius:12px;
   background:rgba(24,12,4,.94);border:2px solid #c8a24a;font-family:'VT323',monospace;font-size:19px;line-height:1.35;color:#ecd9b0}
 .card.show{display:block}
+.nosig{position:fixed;left:50%;top:66px;transform:translateX(-50%);z-index:25;display:none;width:min(92vw,400px);padding:14px 16px;border-radius:12px;
+  background:rgba(24,12,4,.95);border:2px solid #c8a24a;color:#ecd9b0;font:17px/1.35 'VT323',monospace;text-align:center}
+.nosig.show{display:block}
+.nosig a{display:inline-block;margin-top:8px;padding:10px 16px;min-height:44px;border-radius:22px;background:#c0392b;color:#fff;
+  font:500 15px/1.6 'Oswald',sans-serif;letter-spacing:.06em;text-decoration:none}
+.nosig a:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
+
 /* channel guide: a fold-out TV listings page */
 .guideBtn{position:fixed;right:66px;top:14px;z-index:20;height:42px;padding:0 14px;border-radius:21px;border:2px solid #c8a24a;
   background:rgba(30,16,6,.8);color:#f1d79a;font:400 22px/1 'VT323',monospace;letter-spacing:.06em;cursor:pointer}
@@ -371,6 +378,8 @@ body{display:block;padding:0;background:#160c05;color:#e9d6b4}
     <div class="gfoot">Tap a show to tune in. Each channel plays its music video on a loop.</div>
   </div>
 </div>
+<div class="nosig" id="nosig" role="status">NO RECEPTION ON THIS PAGE<br>This viewer blocks outside videos, so the TV only gets static here.<br>
+  <a href="https://tavitajenkins-veeks.github.io/80s-tv/" target="_blank" rel="noopener">WATCH WITH VIDEOS</a></div>
 <button class="help" id="helpBtn" aria-label="How to use" aria-expanded="false">?</button>
 <div class="card" id="card">
   <b>● blue button</b> power<br>
@@ -435,7 +444,7 @@ vid.addEventListener('seeking',staticWait);vid.addEventListener('waiting',static
 vid.addEventListener('timeupdate',()=>{if(!crt.classList.contains('static')||vid.seeking)return;
   if(stT<0)stT=vid.currentTime;else if(vid.currentTime-stT>.15)staticOff()});
 vid.addEventListener('error',()=>{if(srcIdx<SRCS.length-1){vid.src=SRCS[++srcIdx];tune(ch)}
-  else{staticOn();osd('NO SIGNAL',1e9)}});
+  else{staticOn();osd('NO SIGNAL',1e9);$('nosig').classList.add('show')}});
 
 function apply(){vid.volume=vol;vid.muted=muted||vol===0;if(ng&&crt.classList.contains('static'))ng.gain.setTargetAtTime(hiss(),ac.currentTime,.02)}
 function setVol(v){if(!on)return;vol=Math.min(1,Math.max(0,v));muted=false;apply();showVol()}
