@@ -94,6 +94,32 @@ body{display:block;padding:0;background:#160c05;color:#e9d6b4}
 .card{position:fixed;left:max(4vw,calc(50% - 220px));right:max(4vw,calc(50% - 220px));top:66px;z-index:21;display:none;padding:16px 18px;border-radius:12px;
   background:rgba(24,12,4,.94);border:2px solid #c8a24a;font-family:'VT323',monospace;font-size:19px;line-height:1.35;color:#ecd9b0}
 .card.show{display:block}
+/* channel guide: a fold-out TV listings page */
+.guideBtn{position:fixed;right:66px;top:14px;z-index:20;height:42px;padding:0 14px;border-radius:21px;border:2px solid #c8a24a;
+  background:rgba(30,16,6,.8);color:#f1d79a;font:400 22px/1 'VT323',monospace;letter-spacing:.06em;cursor:pointer}
+.guideBtn:focus-visible,.gclose:focus-visible,.grow:focus-visible,.listhot:focus-visible{outline:3px solid #ffcf5a;outline-offset:2px}
+.listhot{position:absolute;left:43.5%;top:60.2%;width:17%;height:3.6%;z-index:7;border:0;background:transparent;cursor:pointer;transform:rotate(-5deg)}
+.guide{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:14px;background:rgba(10,5,2,.6)}
+.guide.show{display:grid}
+.paper{position:relative;width:min(100%,460px);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;
+  background:#f3ead2;color:#1d1710;border-radius:3px;box-shadow:0 20px 50px rgba(0,0,0,.6);transform:rotate(-.6deg);
+  background-image:repeating-linear-gradient(0deg,rgba(80,60,20,.035) 0 1px,transparent 1px 3px)}
+.mast{background:#c0392b;color:#fff;padding:12px 56px 10px 16px;border-bottom:3px solid #1d1710}
+.mast h2{font:700 30px/1 'Oswald',sans-serif;letter-spacing:.06em}
+.mast p{font:500 13px/1.3 'Oswald',sans-serif;letter-spacing:.12em;opacity:.9;margin-top:4px}
+.gclose{position:absolute;right:6px;top:6px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#fff;font:400 34px/1 'VT323',monospace;cursor:pointer}
+.glist{overflow-y:auto;padding:6px 10px 12px;-webkit-overflow-scrolling:touch}
+.grow{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:52px;padding:7px 6px;
+  border:0;border-bottom:1px dashed #b9a982;background:transparent;text-align:left;cursor:pointer;color:inherit}
+.grow:hover{background:rgba(192,57,43,.08)}
+.grow .n{display:grid;place-items:center;height:36px;background:#1d1710;color:#ffd36b;font:400 24px/1 'VT323',monospace}
+.grow .a{display:block;font:700 15px/1.15 'Oswald',sans-serif;letter-spacing:.02em;text-transform:uppercase}
+.grow .s{display:block;font:italic 15px/1.25 Georgia,serif;color:#3b2f20}
+.grow .m{font:400 18px/1 'VT323',monospace;color:#5b4a33;text-align:right;white-space:nowrap}
+.grow.now{background:#ffe6a3}
+.grow.now .m::before{content:"ON NOW ";color:#c0392b}
+.gfoot{padding:8px 16px 12px;font:13px/1.3 Georgia,serif;color:#5b4a33;border-top:2px solid #1d1710}
+
 .card b{font-weight:400;color:#ff9a6a}
 </style>
 
@@ -311,6 +337,8 @@ body{display:block;padding:0;background:#160c05;color:#e9d6b4}
 <div class="fx dim"></div>
 <button class="lampbtn" id="lampbtn" title="Turn the lamp on or off" aria-label="Lamp"></button>
 
+<button class="listhot" id="listHot" title="TV listings: channel guide" aria-label="Open the channel guide"></button>
+
 <div class="remote" id="remote">
   <button class="rb" data-k="1" aria-label="1" title="1" style="left:14.61%;top:16.27%"></button>
     <button class="rb" data-k="2" aria-label="2" title="2" style="left:30.84%;top:16.10%"></button>
@@ -333,6 +361,16 @@ body{display:block;padding:0;background:#160c05;color:#e9d6b4}
 
 
 </div>
+
+<button class="guideBtn" id="guideBtn" aria-label="Open the channel guide">GUIDE</button>
+<div class="guide" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="paper">
+    <div class="mast"><h2 id="gTitle">TV LISTINGS</h2><p>MTV 80s · CHANNELS 1–23 · TONIGHT</p></div>
+    <button class="gclose" id="gClose" aria-label="Close the guide">×</button>
+    <div class="glist" id="glist"></div>
+    <div class="gfoot">Tap a show to tune in. Each channel plays its music video on a loop.</div>
+  </div>
+</div>
 <button class="help" id="helpBtn" aria-label="How to use" aria-expanded="false">?</button>
 <div class="card" id="card">
   <b>● blue button</b> power<br>
@@ -341,7 +379,8 @@ body{display:block;padding:0;background:#160c05;color:#e9d6b4}
   <b>lower ▲▼</b> volume up / down<br>
   <b>left blank</b> mute · <b>right blank</b> last channel<br>
   <b>lamp</b> tap it to turn it off<br>
-  <b>keyboard</b> ↑ ↓ channels, + − volume, M mute
+  <b>GUIDE</b> or the TV listings on the table: pick a song<br>
+  <b>keyboard</b> ↑ ↓ channels, + − volume, M mute, G guide
 </div>
 </div>
 
@@ -441,6 +480,26 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='+'||e.key==='=')setVol(vol+.1);else if(e.key==='-')setVol(vol-.1);
   else if(e.key==='m'||e.key==='M')mute();else if(/^\d$/.test(e.key))digit(e.key)});
 $('led').textContent=pad(ch);
+
+// --- channel guide
+const fmt=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const guide=$('guide'),glist=$('glist');
+glist.innerHTML=SONGS.map((s,i)=>`<button class="grow" data-n="${i+1}"><span class="n">${i+1}</span>
+  <span><span class="a">${esc(s.a)}</span><span class="s">“${esc(s.t)}” (${s.y})</span></span><span class="m">${fmt(s.e-s.s)}</span></button>`).join('');
+let lastFocus=null;
+function openGuide(){lastFocus=document.activeElement;
+  glist.querySelectorAll('.grow').forEach(r=>r.classList.toggle('now',on&&+r.dataset.n===ch));
+  guide.classList.add('show');const cur=glist.querySelector('.now')||glist.firstElementChild;
+  cur.scrollIntoView({block:'center'});cur.focus({preventScroll:true})}
+function closeGuide(){guide.classList.remove('show');if(lastFocus)lastFocus.focus()}
+$('guideBtn').onclick=openGuide;$('listHot').onclick=openGuide;$('gClose').onclick=closeGuide;
+guide.addEventListener('click',e=>{if(e.target===guide)closeGuide()});
+glist.addEventListener('click',e=>{const r=e.target.closest('.grow');if(!r)return;const n=+r.dataset.n;
+  closeGuide();if(on)tune(n);else{prev=ch;ch=n;power()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&guide.classList.contains('show'))closeGuide();
+  else if((e.key==='g'||e.key==='G')&&!guide.classList.contains('show'))openGuide()},true);
 }
 </script>
 <script>
